@@ -9,7 +9,7 @@ const inputs = sources[site].map(source => {
   const checkout = process.env[key]
   if (!checkout) return source
   if (!isAbsolute(checkout)) throw Error(`${key} must be an absolute path`)
-  console.log(`Reading unpublished ${source.directory} from ${checkout}`)
+  console.log(`Reading unpublished ${source.directory} via ${key}=${checkout}`)
   return { ...source, checkout }
 })
 
