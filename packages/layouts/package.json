@@ -1,0 +1,23 @@
+{
+  "private": true,
+  "name": "@repo/layouts",
+  "exports": "./index.tsx",
+  "scripts": {
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "catalog:framework",
+    "react": "catalog:framework",
+    "react-dom": "catalog:framework"
+  },
+  "devDependencies": {
+    "@repo/eslint-config": "workspace:*",
+    "@repo/typescript-config": "workspace:*",
+    "@types/node": "catalog:types",
+    "@types/react": "catalog:types",
+    "@types/react-dom": "catalog:types",
+    "eslint": "catalog:lint",
+    "typescript": "catalog:build"
+  }
+}

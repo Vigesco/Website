@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "name": "@repo/eslint-config",
+  "exports": "./index.mjs",
+  "dependencies": {
+    "eslint": "catalog:lint",
+    "eslint-config-next": "catalog:lint"
+  }
+}

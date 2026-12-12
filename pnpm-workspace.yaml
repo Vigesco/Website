@@ -1,0 +1,19 @@
+packages:
+  - sites/*
+  - packages/*
+nodeLinker: hoisted
+catalogs:
+  framework:
+    next: 16.5.1
+    react: 19.3.1
+    react-dom: 19.3.1
+  types:
+    '@types/node': ^26
+    '@types/react': ^19
+    '@types/react-dom': ^19
+  build:
+    turbo: 2.11.14
+    typescript: ~6.0.3
+  lint:
+    eslint: ^9.39.5
+    eslint-config-next: 16.5.1
