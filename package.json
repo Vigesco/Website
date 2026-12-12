@@ -1,0 +1,16 @@
+{
+  "private": true,
+  "name": "@repo/root",
+  "packageManager": "pnpm@11.1.0",
+  "engines": {
+    "node": "26.8.1"
+  },
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "check": "turbo lint typecheck test"
+  },
+  "devDependencies": {
+    "turbo": "catalog:build"
+  }
+}
