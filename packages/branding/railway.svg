@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 64" shape-rendering="crispEdges">
+  <defs>
+    <path id="fir" d="M6 0h2v4h2v4h2v3h-2v2h2v3h2v3H8v4H6v-4H0v-3h2v-3h2v-2H2V8h2V4h2z"/>
+    <g id="car">
+      <path fill="#394356" d="M0 0h36v12H0z"/>
+      <path fill="#ee8121" d="M0 1h36v9H0z"/>
+      <path stroke="#fff0c5" stroke-width="4" stroke-dasharray="4 2" d="M2 5h32"/>
+      <path stroke="#252e39" stroke-width="2" stroke-dasharray="4 22" d="M3 12h31"/>
+    </g>
+    <pattern id="bridge" width="36" height="24" patternUnits="userSpaceOnUse" y="43">
+      <path fill="#394356" d="M0 0h36v24h-6V10h-3V7h-4V5H13v2H9v3H6v14H0z"/>
+    </pattern>
+  </defs>
+  <path fill="#ffda98" d="M0 0h360v64H0z"/>
+  <path fill="#fff7da" d="M237 9h12v2h5v4h3v5h2v11h-2v5h-4v3h-20v-3h-4v-5h-2V20h2v-5h3v-4h5zM24 13h18V9h13v4h9v2H24zm114 7h14v-4h9v-3h7v3h7v4h13v2h-50zm150-8h16V8h9v4h13v2h-38z"/>
+  <path fill="#e99b55" d="M0 35h24v-4h16v-5h8v-5h13v4h8v5h8v5h21v5h63v-7h14v-5h10v-4h13v4h10v4h12v5h40v-4h13v-5h8v-6h7v-5h10v6h8v5h11v6h53v30H0z"/>
+  <path fill="#98746b" d="M0 31h30v5h43v6h40v5h66v-5h65v-4h34v-5h22v-6h20v-5h40v42H0z"/>
+  <path fill="#6c6264" d="M0 35h45v10h40v5h52v5h66v-5h65v-6h51v-8h41v28H0z"/>
+  <path fill="url(#bridge)" d="M0 43h360v21H0z"/>
+  <path stroke="#252e39" stroke-width="2" d="M0 43h360"/>
+  <use href="#car" x="79" y="29"/><use href="#car" x="117" y="29"/><use href="#car" x="155" y="29"/>
+  <path fill="#252e39" d="M193 29h22v3h4v3h4v6h-30z"/>
+  <path fill="#ff9415" d="M193 30h20v3h-5v4h14v2h-29z"/>
+  <path fill="#fff7da" d="M196 32h5v4h-5z"/>
+  <g fill="#364354">
+    <use href="#fir" x="25" y="22"/><use href="#fir" x="43" y="26"/>
+    <use href="#fir" x="285" y="26"/><use href="#fir" x="303" y="20"/>
+    <use href="#fir" x="333" y="21"/>
+  </g>
+  <g fill="#222d38">
+    <path d="M0 36h22v5h12v4h27v6h21v6h16v7H0zm360-2h-26v4h-14v7h-25v5h-19v5h-19v5h-14v4h117z"/>
+    <use href="#fir" x="5" y="16"/><use href="#fir" x="15" y="24"/><use href="#fir" x="53" y="30"/>
+    <use href="#fir" x="311" y="24"/><use href="#fir" x="323" y="17"/><use href="#fir" x="344" y="13"/>
+  </g>
+</svg>

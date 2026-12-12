@@ -31,11 +31,25 @@ export async function generateMetadata(props: Params) {
 }
 
 function Article({ page }: { page: Page }) {
+  const sections = page.headings.filter(h => h.level === 'h2')
   return (
-    <main>
-      <h1>{page.title}</h1>
-      <article dangerouslySetInnerHTML={{ __html: page.html }} />
-    </main>
+    <>
+      <main id="content">
+        <div className="railway" aria-hidden="true" />
+        <h1>{page.title}</h1>
+        <article dangerouslySetInnerHTML={{ __html: page.html }} />
+      </main>
+      <aside>
+        {sections.length > 0 && (
+          <nav aria-label="On this page">
+            <strong>On this page</strong>
+            {sections.map(h =>
+              <a key={h.id} href={'#' + h.id}>{h.text}</a>
+            )}
+          </nav>
+        )}
+      </aside>
+    </>
   )
 }
 

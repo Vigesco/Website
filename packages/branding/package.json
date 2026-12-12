@@ -1,0 +1,5 @@
+{
+  "name": "@repo/branding",
+  "private": true,
+  "exports": { "./*": "./*" }
+}
