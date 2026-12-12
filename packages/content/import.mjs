@@ -75,7 +75,23 @@ function readTree(directory, prefix = '', mount = prefix) {
   })
 }
 
-function fetchPages({repo, directory, ref, mount, optional}, remote) {
+function repositoryPages(root, { repo, directory, mount, optional }) {
+  let folder = root
+  for (const part of directory.split('/')) {
+    folder = join(folder, part)
+    if (!existsSync(folder) && optional) {
+      console.warn(`Using local pages until ${repo}/${directory} exists`)
+      return []
+    }
+    if (!lstatSync(folder).isDirectory()) throw Error(`Invalid directory: ${folder}`)
+  }
+  const pages = readTree(folder, mount + '/')
+  if (!pages.some(page => page.path === '/' + mount)) throw Error(`Missing ${repo}/${directory}/index.md`)
+  return pages
+}
+
+function fetchPages(source, remote) {
+  const { repo, directory, ref } = source
   const tmp = mkdtempSync(join(tmpdir(), 'vigesco-'))
   const git = (...args) => execFileSync('git', args, {
     cwd: tmp, timeout: 90000, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
@@ -85,18 +101,7 @@ function fetchPages({repo, directory, ref, mount, optional}, remote) {
     git('sparse-checkout', 'set', '--no-cone', '/' + directory + '/')
     git('checkout', '--quiet', '--detach', 'HEAD')
     console.log(`${repo} @ ${git('rev-parse', 'HEAD')} / ${directory}`)
-    let folder = tmp
-    for (const part of directory.split('/')) {
-      folder = join(folder, part)
-      if (!existsSync(folder) && optional) {
-        console.warn(`Using local pages until ${repo}/${directory} exists`)
-        return []
-      }
-      if (!lstatSync(folder).isDirectory()) throw Error(`Invalid directory: ${folder}`)
-    }
-    const pages = readTree(folder, mount + '/')
-    if (!pages.some(page => page.path === '/' + mount)) throw Error(`Missing ${repo}/${directory}/index.md`)
-    return pages
+    return repositoryPages(tmp, source)
   } finally {
     rmSync(tmp, { recursive: true, force: true })
   }
@@ -110,7 +115,13 @@ export function collect(local, sources, remote = repo => `https://github.com/Vig
   }
   for (const source of sources) {
     if (!slug.test(source.mount)) throw Error('Invalid mount')
-    for (const page of fetchPages(source, remote(source.repo))) add(page)
+    if (!source.directory.split('/').every(part => slug.test(part))) {
+      throw Error(`Invalid source directory: ${source.directory}`)
+    }
+    const imported = source.checkout
+      ? repositoryPages(source.checkout, { ...source, optional: false })
+      : fetchPages(source, remote(source.repo))
+    for (const page of imported) add(page)
   }
   for (const page of readTree(local)) {
     // A repository's index replaces its temporary introduction.

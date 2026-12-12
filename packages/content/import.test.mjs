@@ -67,3 +67,17 @@ test('uses visible heading text and checks section links across and within pages
   writeFileSync(index, '# Home\n\n![Example](shot.png)')
   assert.throws(() => collect(local, []), /HTTPS/)
 })
+
+test('reads unpublished changes without Git and fails on a missing local source', t => {
+  const local = fixture(t)
+  const checkout = join(local, '..', 'working-copy')
+  const source = { mount: 'core', directory: 'docs/players', checkout, optional: true }
+  const offline = () => assert.fail('contacted remote')
+  assert.throws(() => collect(local, [source], offline), /ENOENT/)
+  const directory = join(checkout, source.directory)
+  mkdirSync(directory, { recursive: true })
+  writeFileSync(join(directory, 'index.md'), '# Uncommitted')
+  assert.equal(collect(local, [source], offline)[1].title, 'Uncommitted')
+  writeFileSync(join(directory, 'index.md'), '# Revised')
+  assert.equal(collect(local, [source], offline)[1].title, 'Revised')
+})
