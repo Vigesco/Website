@@ -21,7 +21,7 @@ export function siteLayout(site: keyof typeof sites) {
     return (
       <html lang="en-GB">
         <body>
-          <a className="skip" href="#content">Skip to content</a>
+          <a className="skip" href="#_content">Skip to content</a>
           <header>
             <div className="bar">
               <a href="/" aria-label="Vigesco home">

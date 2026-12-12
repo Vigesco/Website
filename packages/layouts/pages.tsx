@@ -34,7 +34,7 @@ function Article({ page }: { page: Page }) {
   const sections = page.headings.filter(h => h.level === 'h2')
   return (
     <>
-      <main id="content">
+      <main id="_content">
         <div className="railway" aria-hidden="true" />
         <h1>{page.title}</h1>
         <article dangerouslySetInnerHTML={{ __html: page.html }} />

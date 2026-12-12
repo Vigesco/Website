@@ -22,7 +22,7 @@ export function Navigation({ entries }: { entries: Entry[] }) {
           <circle cx="8" cy="8" r="5.5" />
           <path d="M12 12l5 5" />
         </svg>
-        <input type="search" aria-label="Search guides" placeholder="Search guides"
+        <input type="search" aria-label="Filter by guide title, path or heading" placeholder="Filter guides"
           value={query} onChange={event => setQuery(event.target.value)} />
       </label>
       <ul>
