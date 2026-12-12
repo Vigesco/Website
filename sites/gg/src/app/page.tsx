@@ -1,3 +1,1 @@
-export default function Home() {
-  return <main><h1>Player guides</h1></main>
-}
+export { Home as default } from '@repo/layouts'

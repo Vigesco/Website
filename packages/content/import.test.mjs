@@ -1,0 +1,53 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { collect } from './import.mjs'
+
+function fixture(t) {
+  const root = mkdtempSync(join(tmpdir(), 'docs-test-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const local = join(root, 'site')
+  mkdirSync(local)
+  writeFileSync(join(local, 'index.md'), '# Guides')
+  return local
+}
+
+test('imports only the selected audience, nests routes and escapes raw HTML', t => {
+  const local = fixture(t)
+  writeFileSync(join(local, '27.md'), '# Fallback')
+  const repo = join(local, '..', 'repo')
+  const directory = 'docs/pack'
+  const folder = join(repo, directory)
+  mkdirSync(join(folder, 'play'), { recursive: true })
+  writeFileSync(join(repo, 'private.md'), '# Unrelated')
+  writeFileSync(join(folder, 'index.md'), '# Pack\n\n[Read](play/start.md#tips)')
+  writeFileSync(join(folder, 'play/start.md'), '# Play\n\n## Tips\n\n<script>alert(1)</script>\n\n## Tips')
+  const git = (...args) => execFileSync('git', args, { cwd: repo })
+  git('init', '-q', '-b', 'main')
+  git('add', '.')
+  git('-c', 'user.name=Test', '-c', 'user.email=test@example.org', 'commit', '-qm', 'docs')
+  const source = { directory, mount: '27', ref: 'main' }
+  const pages = collect(local, [source], () => repo)
+  assert.deepEqual(pages.map(p => p.path), ['/', '/27', '/27/play/start'])
+  assert.match(pages[1].html, /href="\/27\/play\/start\/#tips"/)
+  assert.doesNotMatch(pages[2].html, /<script>/)
+  assert.deepEqual(pages[2].headings.map(h => h.id), ['tips', 'tips-2'])
+  const missing = { ...source, directory: 'docs/other' }
+  assert.throws(() => collect(local, [missing], () => repo))
+  assert.equal(collect(local, [{...missing, optional: true}], () => repo)[1].title, 'Fallback')
+})
+
+test('rejects missing titles, dangling Markdown links and duplicate routes', t => {
+  const local = fixture(t)
+  const file = join(local, 'guide.md')
+  writeFileSync(file, 'Untitled')
+  assert.throws(() => collect(local, []), /title/)
+  writeFileSync(file, '# Guide\n\n[Missing](other.md)')
+  assert.throws(() => collect(local, []), /Broken link/)
+  mkdirSync(join(local, 'guide'))
+  writeFileSync(join(local, 'guide/index.md'), '# Duplicate')
+  assert.throws(() => collect(local, []), /Duplicate route/)
+})

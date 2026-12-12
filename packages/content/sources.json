@@ -1,0 +1,11 @@
+{
+  "gg": [
+    { "repo": "core", "ref": "main", "directory": "docs/players", "mount": "core", "optional": true }
+  ],
+  "dev": [
+    { "repo": "core", "ref": "main", "directory": "docs/developers", "mount": "core", "optional": true }
+  ],
+  "pack": [
+    { "repo": "modpack-27", "ref": "main", "directory": "docs/pack", "mount": "27", "optional": true }
+  ]
+}

@@ -1,6 +1,8 @@
 import config from '@repo/eslint-config'
 
-export default [
+const rules = [
   ...config,
   { rules: { '@next/next/no-html-link-for-pages': 'off' } },
 ]
+
+export default rules

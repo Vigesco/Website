@@ -1,0 +1,107 @@
+import { execFileSync } from 'node:child_process'
+import { existsSync, lstatSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, posix } from 'node:path'
+import MarkdownIt from 'markdown-it'
+
+const markdown = new MarkdownIt({ html: false })
+const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+
+function route(file) {
+  const parts = file.slice(0, -3).split('/')
+  if (!parts.every(part => slug.test(part))) throw Error(`Invalid page path: ${file}`)
+  if (parts.at(-1) === 'index') parts.pop()
+  return '/' + parts.join('/')
+}
+
+function compile(file, source) {
+  const tokens = markdown.parse(source, {})
+  const title = tokens[1]?.content.trim()
+  if (tokens[0]?.tag !== 'h1' || !title) throw Error(`${file} needs a leading # title`)
+  const body = tokens.slice(3)
+  const headings = []
+  const links = []
+  for (const [index, token] of body.entries()) {
+    if (token.type === 'heading_open') {
+      if (token.tag === 'h1') throw Error(`Duplicate title in ${file}`)
+      const text = body[index + 1].content
+      const base = text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'section'
+      let id = base
+      for (let n = 2; headings.some(h => h.id === id); n++) id = base + '-' + n
+      token.attrSet('id', id)
+      headings.push({ id, text, level: token.tag })
+    }
+    for (const child of token.children ?? []) {
+      if (child.type !== 'link_open') continue
+      const href = child.attrGet('href')
+      const [path, hash] = href.split('#')
+      if (!path.endsWith('.md') || /^(?:[a-z]+:|\/\/)/i.test(path)) continue
+      const target = posix.resolve('/', posix.dirname(file), path).slice(1)
+      const url = route(target)
+      links.push(url)
+      child.attrSet('href', url + (url === '/' ? '' : '/') + (hash ? '#' + hash : ''))
+    }
+  }
+  const html = markdown.renderer.render(body, markdown.options, {})
+  return { title, html, headings, links, path: route(file) }
+}
+
+function readTree(directory, prefix = '') {
+  return readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
+    const file = join(directory, entry.name)
+    if (entry.isDirectory()) return readTree(file, prefix + entry.name + '/')
+    if (!entry.isFile() || !entry.name.endsWith('.md')) return []
+    return [compile(prefix + entry.name, readFileSync(file, 'utf8'))]
+  })
+}
+
+function fetchPages({repo, directory, ref, mount, optional}, remote) {
+  const tmp = mkdtempSync(join(tmpdir(), 'vigesco-'))
+  const git = (...args) => execFileSync('git', args, {
+    cwd: tmp, timeout: 90000, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
+  }).toString().trim()
+  try {
+    git('clone', '--quiet', '--depth=1', '--filter=blob:none', '--no-checkout', '--branch', ref, '--', remote, '.')
+    git('sparse-checkout', 'set', '--no-cone', '/' + directory + '/')
+    git('checkout', '--quiet', '--detach', 'HEAD')
+    console.log(`${repo} @ ${git('rev-parse', 'HEAD')} / ${directory}`)
+    let folder = tmp
+    for (const part of directory.split('/')) {
+      folder = join(folder, part)
+      if (!existsSync(folder) && optional) {
+        console.warn(`Using local pages until ${repo}/${directory} exists`)
+        return []
+      }
+      if (!lstatSync(folder).isDirectory()) throw Error(`Invalid directory: ${folder}`)
+    }
+    const pages = readTree(folder, mount + '/')
+    if (!pages.some(page => page.path === '/' + mount)) throw Error(`Missing ${repo}/${directory}/index.md`)
+    return pages
+  } finally {
+    rmSync(tmp, { recursive: true, force: true })
+  }
+}
+
+export function collect(local, sources, remote = repo => `https://github.com/Vigesco/${repo}.git`) {
+  const pages = new Map()
+  function add(page) {
+    if (pages.has(page.path)) throw Error(`Duplicate route: ${page.path}`)
+    pages.set(page.path, page)
+  }
+  for (const source of sources) {
+    if (!slug.test(source.mount)) throw Error('Invalid mount')
+    for (const page of fetchPages(source, remote(source.repo))) add(page)
+  }
+  for (const page of readTree(local)) {
+    // A repository's index replaces its temporary introduction.
+    if (pages.has(page.path) && sources.some(s => '/' + s.mount === page.path)) continue
+    add(page)
+  }
+  if (!pages.has('/')) throw Error('Missing home page')
+  for (const page of pages.values()) {
+    for (const url of page.links) {
+      if (!pages.has(url)) throw Error(`Broken link from ${page.path} to ${url}`)
+    }
+  }
+  return [...pages.values()].sort((a, b) => a.path.localeCompare(b.path, 'en'))
+}
