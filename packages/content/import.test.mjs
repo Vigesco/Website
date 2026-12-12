@@ -51,3 +51,19 @@ test('rejects missing titles, dangling Markdown links and duplicate routes', t =
   writeFileSync(join(local, 'guide/index.md'), '# Duplicate')
   assert.throws(() => collect(local, []), /Duplicate route/)
 })
+
+test('uses visible heading text and checks section links across and within pages', t => {
+  const local = fixture(t)
+  const index = join(local, 'index.md')
+  writeFileSync(join(local, 'guide.md'), '# Start **here**\n\n## Run `just` with [help](index.md)\n\n[Again](#run-just-with-help)')
+  writeFileSync(index, '# Home\n\n[Read](guide.md#run-just-with-help)')
+  const guide = collect(local, [])[1]
+  assert.equal(guide.title, 'Start here')
+  assert.deepEqual(guide.headings, [{ text: 'Run just with help', id: 'run-just-with-help', level: 'h2' }])
+  for (const target of ['guide.md#removed', '#absent', '../../index.md']) {
+    writeFileSync(index, '# Home\n\n[Read](' + target + ')')
+    assert.throws(() => collect(local, []), /Broken link/)
+  }
+  writeFileSync(index, '# Home\n\n![Example](shot.png)')
+  assert.throws(() => collect(local, []), /HTTPS/)
+})

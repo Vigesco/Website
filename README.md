@@ -39,7 +39,10 @@ Keep a separate copy of your world before changing versions.
 ```
 
 Nested directories are supported. Link to Markdown files relative to the source
-file, including the extension. Use absolute HTTPS URLs for images and cross-site
+file, including the extension. You can link to headings with `#backups` or
+`setup.md#backups`. IDs use the visible heading text in lowercase with
+punctuation and spaces replaced by hyphens. Repeated headings get a `-2`,
+`-3` or later suffix. The build checks these section links. Use absolute HTTPS URLs for images and cross-site
 links. Only Markdown is imported. HTML is escaped and MDX is unsupported.
 
 Register another project in [sources.json](packages/content/sources.json).

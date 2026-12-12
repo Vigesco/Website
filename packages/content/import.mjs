@@ -14,17 +14,25 @@ function route(file) {
   return '/' + parts.join('/')
 }
 
-function compile(file, source) {
+function visibleText(token) {
+  return token.children.map(child => {
+    if (child.type === 'image') return visibleText(child)
+    if (child.type === 'softbreak' || child.type === 'hardbreak') return ' '
+    return child.content
+  }).join('').trim()
+}
+
+function compile(file, source, mount) {
   const tokens = markdown.parse(source, {})
-  const title = tokens[1]?.content.trim()
-  if (tokens[0]?.tag !== 'h1' || !title) throw Error(`${file} needs a leading # title`)
+  const title = tokens[0]?.tag === 'h1' && visibleText(tokens[1])
+  if (!title) throw Error(`${file} needs a leading # title`)
   const body = tokens.slice(3)
   const headings = []
   const links = []
   for (const [index, token] of body.entries()) {
     if (token.type === 'heading_open') {
       if (token.tag === 'h1') throw Error(`Duplicate title in ${file}`)
-      const text = body[index + 1].content
+      const text = visibleText(body[index + 1])
       const base = text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'section'
       let id = base
       for (let n = 2; headings.some(h => h.id === id); n++) id = base + '-' + n
@@ -32,26 +40,38 @@ function compile(file, source) {
       headings.push({ id, text, level: token.tag })
     }
     for (const child of token.children ?? []) {
+      if (child.type === 'image' && !/^https:\/\//i.test(child.attrGet('src'))) {
+        throw Error(`Images in ${file} require absolute HTTPS URLs`)
+      }
       if (child.type !== 'link_open') continue
       const href = child.attrGet('href')
-      const [path, hash] = href.split('#')
-      if (!path.endsWith('.md') || /^(?:[a-z]+:|\/\/)/i.test(path)) continue
-      const target = posix.resolve('/', posix.dirname(file), path).slice(1)
+      if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(href)) continue
+      const [path, hash] = href.split(/#(.*)/s)
+      if (path && !path.endsWith('.md')) {
+        if (path.startsWith('/')) continue
+        throw Error(`Broken link in ${file}: ${href} (expected .md)`)
+      }
+      const target = !path ? file : path.startsWith('/')
+        ? posix.normalize(path).slice(1)
+        : posix.join(posix.dirname(file), path)
+      if (target.startsWith('../') || (mount && !path.startsWith('/') && !target.startsWith(mount))) {
+        throw Error(`Broken link outside docs in ${file}: ${href}`)
+      }
       const url = route(target)
-      links.push(url)
-      child.attrSet('href', url + (url === '/' ? '' : '/') + (hash ? '#' + hash : ''))
+      links.push({ url, fragment: decodeURIComponent(hash || '') })
+      if (path) child.attrSet('href', url + (url === '/' ? '' : '/') + (hash ? '#' + hash : ''))
     }
   }
   const html = markdown.renderer.render(body, markdown.options, {})
   return { title, html, headings, links, path: route(file) }
 }
 
-function readTree(directory, prefix = '') {
+function readTree(directory, prefix = '', mount = prefix) {
   return readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
     const file = join(directory, entry.name)
-    if (entry.isDirectory()) return readTree(file, prefix + entry.name + '/')
+    if (entry.isDirectory()) return readTree(file, prefix + entry.name + '/', mount)
     if (!entry.isFile() || !entry.name.endsWith('.md')) return []
-    return [compile(prefix + entry.name, readFileSync(file, 'utf8'))]
+    return [compile(prefix + entry.name, readFileSync(file, 'utf8'), mount)]
   })
 }
 
@@ -99,8 +119,11 @@ export function collect(local, sources, remote = repo => `https://github.com/Vig
   }
   if (!pages.has('/')) throw Error('Missing home page')
   for (const page of pages.values()) {
-    for (const url of page.links) {
-      if (!pages.has(url)) throw Error(`Broken link from ${page.path} to ${url}`)
+    for (const { url, fragment } of page.links) {
+      const target = pages.get(url)
+      if (!target || (fragment && !target.headings.some(h => h.id === fragment))) {
+        throw Error(`Broken link from ${page.path} to ${url}${fragment ? '#' + fragment : ''}`)
+      }
     }
   }
   return [...pages.values()].sort((a, b) => a.path.localeCompare(b.path, 'en'))
