@@ -12,3 +12,51 @@ Use Node from `.node-version` and pnpm from `package.json`. Run `pnpm install --
 from the root. Use `pnpm dev` for all three apps or `just dev pack` for one.
 Run `pnpm check` before submitting a change and `pnpm build` to generate all sites.
 Configure each static host to serve directory indexes and its own `404.html`.
+
+## Publish a guide
+
+Add Markdown on the source repository's `main` branch. The next website build
+reads a shallow sparse checkout using Git over HTTPS. No API keys are required.
+
+| Repository | First file | Public page |
+| --- | --- | --- |
+| Vigesco/core | docs/players/index.md | https://vigesco.gg/core/ |
+| Vigesco/core | docs/developers/index.md | https://dev.vigesco.gg/core/ |
+| Vigesco/modpack-27 | docs/pack/index.md | https://pack.vigesco.gg/27/ |
+
+Start each file with one plain-text H1. Use lower-case letters, digits and
+hyphens for paths. For example, add `docs/pack/setup.md` next to this index
+to publish `/27/setup/`.
+
+```md
+# Modpack 27
+
+Read the [setup guide](setup.md) before joining.
+
+## Backups
+
+Keep a separate copy of your world before changing versions.
+```
+
+Nested directories are supported. Link to Markdown files relative to the source
+file, including the extension. You can link to headings with `#backups` or
+`setup.md#backups`. IDs use the visible heading text in lowercase with
+punctuation and spaces replaced by hyphens. Repeated headings get a `-2`,
+`-3` or later suffix. The build checks these section links. Use absolute HTTPS URLs for images and cross-site
+links. Only Markdown is imported. HTML is escaped and MDX is unsupported.
+
+Register another project in [sources.json](packages/content/sources.json).
+Use the repository name under Vigesco, a branch or tag, the docs directory,
+and a unique mount such as `28`. Add a link to the site's home page in
+`sites/<app>/content/index.md`. Each site can also own standalone pages here.
+
+The initial sources allow missing directories while the repositories are empty.
+Their first index replaces the matching local introduction. Remove `optional`
+and the temporary introduction when that happens. A failed fetch, malformed
+page, missing required directory or broken relative Markdown link fails the build.
+
+Restart the dev command to refresh content. To preview unpublished Markdown,
+place it under the matching local mount while the remote directory is absent.
+For example, try `sites/pack/content/27/setup.md`. Run `pnpm --filter pack build`
+to rebuild one app. Remote commits require a new site build. Set up a deploy
+hook on the source repository if your static host should rebuild automatically.

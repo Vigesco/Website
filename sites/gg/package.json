@@ -2,16 +2,18 @@
   "private": true,
   "name": "gg",
   "scripts": {
-    "dev": "next dev -p 3000",
-    "build": "next build",
+    "dev": "pnpm content && next dev -p 3000",
+    "build": "pnpm content && next build",
     "lint": "eslint",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "content": "node ../../packages/content/build.mjs"
   },
   "dependencies": {
     "next": "catalog:framework",
     "react": "catalog:framework",
     "react-dom": "catalog:framework",
-    "@repo/layouts": "workspace:*"
+    "@repo/layouts": "workspace:*",
+    "@repo/content": "workspace:*"
   },
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",
