@@ -1,8 +1,8 @@
 {
   "$schema": "https://turborepo.com/schema.json",
   "tasks": {
-    "dev": { "cache": false, "persistent": true },
-    "build": { "cache": false, "dependsOn": ["^build"], "outputs": ["out/**", ".next/**", "!.next/cache/**"] },
+    "dev": { "passThroughEnv": ["VIGESCO_*_DIR"], "cache": false, "persistent": true },
+    "build": { "passThroughEnv": ["VIGESCO_*_DIR"], "cache": false, "dependsOn": ["^build"], "outputs": ["out/**", ".next/**", "!.next/cache/**"] },
     "typecheck": { "dependsOn": ["^typecheck"] },
     "lint": {},
     "test": {}

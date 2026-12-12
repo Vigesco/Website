@@ -55,8 +55,24 @@ Their first index replaces the matching local introduction. Remove `optional`
 and the temporary introduction when that happens. A failed fetch, malformed
 page, missing required directory or broken relative Markdown link fails the build.
 
-Restart the dev command to refresh content. To preview unpublished Markdown,
-place it under the matching local mount while the remote directory is absent.
-For example, try `sites/pack/content/27/setup.md`. Run `pnpm --filter pack build`
-to rebuild one app. Remote commits require a new site build. Set up a deploy
-hook on the source repository if your static host should rebuild automatically.
+## Preview unpublished changes
+
+Point the app at the absolute path of your local repository, including uncommitted
+changes. For example, from the website root with sibling checkouts, run one of
+these commands.
+
+```sh
+VIGESCO_CORE_DIR="$PWD/../core" pnpm --filter gg dev
+VIGESCO_CORE_DIR="$PWD/../core" pnpm --filter dev dev
+VIGESCO_MODPACK_27_DIR="$PWD/../modpack-27" pnpm --filter pack dev
+```
+
+Use the repository name in uppercase with hyphens replaced by underscores,
+between `VIGESCO_` and `_DIR`. The local docs directory and its index must
+exist. Other sources still come from GitHub. Restart the dev command after
+editing Markdown. These overrides also apply to builds, so keep them out of
+production environments.
+
+Run `pnpm --filter pack build` to rebuild one app. Remote commits require a
+new site build. Set up a deploy hook on the source repository if your static
+host should rebuild automatically.
