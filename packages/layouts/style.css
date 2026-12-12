@@ -1,0 +1,103 @@
+:root {
+  --ink: #232d39;
+  --muted: #505c69;
+  --orange: #ff9817;
+  --link: #9d4404;
+  --line: #dcdedc;
+  --display: 'Space Grotesk Variable', sans-serif;
+}
+
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  background: #fffcf6;
+  color: var(--ink);
+  font: 1.125rem/1.6 'Source Sans 3 Variable', sans-serif;
+}
+a { color: var(--link); text-underline-offset: .18em }
+a:hover { text-decoration-thickness: 2px }
+:focus-visible { outline: 3px solid #2580be; outline-offset: 3px }
+.skip { position: absolute; left: 1rem; top: -5rem; background: white; padding: .5rem }
+.skip:focus { top: 1rem }
+header { background: var(--ink) }
+.bar, .workspace { width: min(80rem, 92%); margin: auto }
+.bar, .bar nav { display: flex; align-items: center; gap: clamp(1rem, 4vw, 4rem) }
+.bar { justify-content: space-between }
+.bar img { display: block; height: auto; width: 12.5rem }
+.bar nav { gap: 2rem }
+.bar a { color: white; text-decoration: none; font: 600 1rem var(--display) }
+.bar nav a { padding: 1.5rem 0; border-block: 3px solid transparent }
+.bar nav a:hover, .bar [aria-current] { color: var(--orange); border-bottom-color: currentColor }
+.workspace {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr) 12rem;
+  gap: clamp(2rem, 4vw, 4rem);
+  align-items: start;
+  margin-block: 3rem 6rem;
+}
+.guides, aside {
+  position: sticky;
+  top: 2rem;
+  max-height: calc(100vh - 4rem);
+  overflow: auto;
+  padding: .375rem;
+  font-size: 1rem;
+}
+.search {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .45rem .75rem;
+  color: var(--muted);
+  background: white;
+  border: 1px solid #bfc5ca;
+  border-radius: .4rem;
+}
+.search:focus-within { outline: 2px solid #2580be }
+.search input:focus-visible { outline: none }
+.search input { width: 100%; min-width: 0; font: inherit; border: none }
+.guides ul { margin: 1.25rem 0 0; padding: 0; list-style: none }
+.guides a, aside a { display: block; color: var(--muted); text-decoration: none }
+.guides a { padding: .55rem .8rem; border-left: 3px solid transparent; font-weight: 600 }
+.guides a:hover, aside a:hover { color: var(--link); text-decoration: underline }
+.guides [aria-current] { background: #ffebcc; border-color: #e97700; color: #743603 }
+small { display: block; overflow-wrap: anywhere; font-weight: 400 }
+aside nav { padding-left: 1.25rem; border-left: 1px solid var(--line) }
+aside a { margin-top: .65rem; line-height: 1.35 }
+.railway {
+  aspect-ratio: 360 / 64;
+  background: url('@repo/branding/railway.svg') center / cover;
+  border-radius: .5rem;
+}
+main { overflow-wrap: anywhere }
+h1, h2, h3 { font-family: var(--display); line-height: 1.16; letter-spacing: -.035em }
+h1 { font-size: clamp(2.25rem, 4vw, 3.25rem); margin: 1.75rem 0 .8rem }
+h2 { font-size: 1.65rem; margin: 2.25rem 0 .65rem }
+h3 { font-size: 1.3rem }
+[id] { scroll-margin-top: 2rem }
+p { margin: 0 0 1rem }
+article > p:first-child { font-size: 1.28rem; color: var(--muted) }
+article img { max-width: 100%; height: auto }
+article a { font-weight: 600 }
+pre, table { display: block; overflow-x: auto }
+pre { padding: 1rem; background: var(--ink); color: white; border-radius: .4rem }
+code { font-size: .89em }
+table { border-collapse: collapse }
+th, td { border: 1px solid var(--line); padding: .45rem .75rem }
+blockquote { margin-inline: 0; border-left: 4px solid var(--orange); padding-left: 1rem }
+
+@media (max-width: 65rem) {
+  .workspace { grid-template-columns: 13rem minmax(0, 1fr) }
+  aside { display: none }
+}
+@media (max-width: 46rem) {
+  .bar { flex-direction: column; gap: .25rem; padding-top: 1rem }
+  .bar img { width: 10rem }
+  .bar nav { gap: 1.5rem }
+  .bar nav a { padding: .7rem 0 }
+  .workspace { display: block; margin-top: 1rem; width: 90% }
+  .guides { position: static; max-height: 13rem; margin-bottom: 1rem }
+  .guides ul { margin-top: .6rem; display: flex; flex-wrap: wrap }
+  .guides a { padding: .4rem .6rem }
+  h1 { margin-top: 1.25rem }
+}

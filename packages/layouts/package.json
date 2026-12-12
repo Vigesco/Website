@@ -9,7 +9,10 @@
   "dependencies": {
     "next": "catalog:framework",
     "react": "catalog:framework",
-    "react-dom": "catalog:framework"
+    "react-dom": "catalog:framework",
+    "@repo/branding": "workspace:*",
+    "@fontsource-variable/space-grotesk": "5.3.1",
+    "@fontsource-variable/source-sans-3": "5.3.2"
   },
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",
