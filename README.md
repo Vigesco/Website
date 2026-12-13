@@ -13,6 +13,19 @@ from the root. Use `pnpm dev` for all three apps or `just dev pack` for one.
 Run `pnpm check` before submitting a change and `pnpm build` to generate all sites.
 Configure each static host to serve directory indexes and its own `404.html`.
 
+## Publish a blog post
+
+Add a Markdown file under `sites/gg/content/blog/` named `YYYY-MM-DD-slug.md`.
+The filename sets the publication date and URL. For example,
+`2026-12-13-finding-core-guides.md` appears at
+`/blog/2026-12-13-finding-core-guides/`. All files publish on the next build,
+including future dates.
+
+Start with a single H1 followed by a short paragraph. The [blog](https://vigesco.gg/blog/)
+lists posts newest first and uses that paragraph as the excerpt. Edit
+`blog/index.md` to change the introduction. Run `pnpm --filter gg content`
+and refresh to preview Markdown edits on a running development server.
+
 ## Publish a guide
 
 Add Markdown on the source repository's `main` branch. The next website build

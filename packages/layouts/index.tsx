@@ -17,7 +17,7 @@ const sites = {
 
 export function siteLayout(site: keyof typeof sites) {
   return function Layout({ children }: { children: ReactNode }) {
-    const entries = pages().map(({ title, path, headings }) => ({ title, path, headings }))
+    const entries = pages().filter(page => !page.date).map(({ title, path, headings }) => ({ title, path, headings }))
     return (
       <html lang="en-GB">
         <body>
