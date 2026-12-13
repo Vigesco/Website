@@ -90,12 +90,12 @@
 
 .hero a:hover { filter: brightness(1.15) }
 
-@media (max-height: 46rem) {
+@media (max-height: 48rem) {
   .hero img { width: 30svh }
   .hero p, .hero p:last-child { margin-top: .75rem }
 }
 
-@media (max-height: 28rem) {
+@media (max-height: 28rem), (max-height: 38rem) and (orientation: landscape) {
   .hero { --scene-height: 0px; padding-block: .75rem }
   .hero img { width: 24svh }
 }

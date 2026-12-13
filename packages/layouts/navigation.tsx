@@ -2,7 +2,8 @@
 
 import { usePathname } from 'next/navigation'
 import { useSiteOrigin } from './sites'
-import { Search, pageUrl } from './search'
+import { pageUrl } from './match'
+import { Search } from './search'
 import type { Page } from './pages'
 
 type Entry = Pick<Page, 'path' | 'title'>

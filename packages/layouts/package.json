@@ -1,9 +1,11 @@
 {
   "private": true,
+  "type": "module",
   "name": "@repo/layouts",
   "exports": "./index.tsx",
   "scripts": {
     "lint": "eslint",
+    "test": "node --test *.test.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

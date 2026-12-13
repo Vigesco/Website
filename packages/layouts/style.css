@@ -73,6 +73,10 @@ footer {
   border-radius: .6rem;
   box-shadow: 0 .8rem 2rem #060d1766;
 }
+/* Keep the first item near the trigger so a diagonal pointer stays inside the menu. */
+@media (width > 50rem) and (hover: hover) {
+  .menu-group .menu-panel { left: -2.75rem; right: auto }
+}
 .menu-panel a { display: block; padding: .8rem; border-radius: .3rem; overflow-wrap: anywhere }
 .menu-panel a:hover { background: var(--surface) }
 .menu-panel .all-link { display: none }
@@ -199,6 +203,17 @@ blockquote { margin-inline: 0; border-left: 4px solid var(--orange); padding-lef
 
 .results { overflow-wrap: anywhere }
 .results p { margin-top: 1rem; color: var(--muted) }
+.results p button {
+  display: inline;
+  padding: 0;
+  min-height: 0;
+  border: none;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
 .results ul { display: block; margin-top: .65rem }
 .results li + li { border-top: 1px solid var(--line) }
 .results small { display: block; color: var(--link) }
