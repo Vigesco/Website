@@ -114,7 +114,7 @@ export function collect(local, sources, remote = repo => `https://github.com/Vig
     pages.set(page.path, page)
   }
   for (const source of sources) {
-    if (!slug.test(source.mount)) throw Error('Invalid mount')
+    if (!source.mount.split('/').every(part => slug.test(part))) throw Error('Invalid mount')
     if (!source.directory.split('/').every(part => slug.test(part))) {
       throw Error(`Invalid source directory: ${source.directory}`)
     }

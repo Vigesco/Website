@@ -1,6 +1,6 @@
 # Player guides
 
-Vigesco brings new features to Minecraft. Start with [Vigesco Core](core.md) or browse the [modpack guides](https://pack.vigesco.gg/).
+Vigesco brings new features to Minecraft. Start with [Vigesco Core](mod/core.md) or browse the [modpack guides](https://pack.vigesco.gg/).
 
 ## Before you install
 

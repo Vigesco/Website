@@ -81,3 +81,28 @@ test('reads unpublished changes without Git and fails on a missing local source'
   writeFileSync(join(directory, 'index.md'), '# Revised')
   assert.equal(collect(local, [source], offline)[1].title, 'Revised')
 })
+
+test('keeps mod guides separate from top-level pages with the same name', t => {
+  const local = fixture(t)
+  mkdirSync(join(local, 'mod'))
+  writeFileSync(join(local, 'core.md'), '# General')
+  writeFileSync(join(local, 'mod/core.md'), '# Fallback')
+  const checkout = join(local, '..', 'repo')
+  const source = { mount: 'mod/core', directory: 'docs/players', checkout }
+  const folder = join(checkout, source.directory)
+  mkdirSync(folder, { recursive: true })
+  writeFileSync(join(folder, 'index.md'), '# Core\n\n[Setup](setup.md)')
+  writeFileSync(join(folder, 'setup.md'), '# Setup')
+
+  const pages = collect(local, [source])
+  assert.deepEqual(pages.map(p => [p.path, p.title]), [
+    ['/', 'Guides'],
+    ['/core', 'General'],
+    ['/mod/core', 'Core'],
+    ['/mod/core/setup', 'Setup'],
+  ])
+  assert.match(pages[2].html, /href="\/mod\/core\/setup\/"/)
+  for (const mount of ['mod/../core', 'mod//core', '/mod/core']) {
+    assert.throws(() => collect(local, [{ ...source, mount }]), /Invalid mount/)
+  }
+})

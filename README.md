@@ -20,8 +20,8 @@ reads a shallow sparse checkout using Git over HTTPS. No API keys are required.
 
 | Repository | First file | Public page |
 | --- | --- | --- |
-| Vigesco/core | docs/players/index.md | https://vigesco.gg/core/ |
-| Vigesco/core | docs/developers/index.md | https://dev.vigesco.gg/core/ |
+| Vigesco/core | docs/players/index.md | https://vigesco.gg/mod/core/ |
+| Vigesco/core | docs/developers/index.md | https://dev.vigesco.gg/mod/core/ |
 | Vigesco/modpack-27 | docs/pack/index.md | https://pack.vigesco.gg/27/ |
 
 Start each file with one plain-text H1. Use lower-case letters, digits and
@@ -47,7 +47,9 @@ links. Only Markdown is imported. HTML is escaped and MDX is unsupported.
 
 Register another project in [sources.json](packages/content/sources.json).
 Use the repository name under Vigesco, a branch or tag, the docs directory,
-and a unique mount such as `28`. Add a link to the site's home page in
+and a unique mount. Use `mod/<name>` for player and developer mod guides
+to keep top-level paths available for general documentation. Modpacks use
+their own top-level mounts such as `28`. Add a link to the site's home page in
 `sites/<app>/content/index.md`. Each site can also own standalone pages here.
 
 The initial sources allow missing directories while the repositories are empty.
