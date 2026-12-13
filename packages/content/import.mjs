@@ -63,7 +63,8 @@ function compile(file, source, mount) {
     }
   }
   const html = markdown.renderer.render(body, markdown.options, {})
-  return { title, html, headings, links, path: route(file) }
+  const summary = body[0]?.type === 'paragraph_open' ? visibleText(body[1]) : undefined
+  return { title, html, headings, links, path: route(file), summary }
 }
 
 function readTree(directory, prefix = '', mount = prefix) {

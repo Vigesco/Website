@@ -5,6 +5,8 @@ import { notFound } from 'next/navigation'
 export type Page = {
   path: string
   title: string
+  date?: string
+  posts?: { date: string, title: string, path: string, summary: string }[]
   html: string
   headings: { id: string, text: string, level: string }[]
 }
@@ -30,14 +32,36 @@ export async function generateMetadata(props: Params) {
   return { title: (await findPage(props)).title + ' | Vigesco' }
 }
 
+function Published({ date }: { date: string }) {
+  const label = new Date(date).toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' })
+  return <time dateTime={date}>{label}</time>
+}
+
 function Article({ page }: { page: Page }) {
   const sections = page.headings.filter(h => h.level === 'h2')
   return (
     <>
       <main id="_content">
         <div className="railway" aria-hidden="true" />
+        {page.date && (
+          <div className="post-info">
+            <a href="/blog/">All posts</a>
+            <Published date={page.date} />
+          </div>
+        )}
         <h1>{page.title}</h1>
         <article dangerouslySetInnerHTML={{ __html: page.html }} />
+        {page.posts && (
+          <ol className="posts">
+            {page.posts.map(post => (
+              <li key={post.path}>
+                <Published date={post.date} />
+                <h2><a href={post.path + '/'}>{post.title}</a></h2>
+                <p>{post.summary}</p>
+              </li>
+            ))}
+          </ol>
+        )}
       </main>
       <aside>
         {sections.length > 0 && (

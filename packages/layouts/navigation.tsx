@@ -29,7 +29,8 @@ export function Navigation({ entries }: { entries: Entry[] }) {
         {results.map(entry => (
           <li key={entry.path}>
             <a href={entry.path === '/' ? '/' : entry.path + '/'}
-              aria-current={entry.path === current ? 'page' : undefined}>
+              aria-current={entry.path === current ? 'page'
+                : entry.path === '/blog' && current.startsWith('/blog/') ? 'location' : undefined}>
               {entry.title}
               {entry.path.split('/').length > 2 && <small>{entry.path}</small>}
             </a>
