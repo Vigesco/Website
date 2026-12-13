@@ -1,9 +1,13 @@
 import { readFileSync } from 'node:fs'
 import { cache } from 'react'
 import { notFound } from 'next/navigation'
+import { Navigation } from './navigation'
 
 export type Page = {
   path: string
+  section: string | null
+  searchUrl?: string
+  audienceSwitch?: { target: 'gg' | 'dev', path: string }
   title: string
   date?: string
   posts?: { date: string, title: string, path: string, summary: string }[]
@@ -38,13 +42,23 @@ function Published({ date }: { date: string }) {
 }
 
 function Article({ page }: { page: Page }) {
+  const entries = pages()
+    .filter(entry => page.section && entry.section === page.section)
+    .map(({ title, path }) => ({ title, path }))
   const sections = page.headings.filter(h => h.level === 'h2')
   return (
-    <>
+    <div className={page.section ? 'workspace' : 'workspace standalone'}>
+      {page.searchUrl && (
+        <Navigation key={page.searchUrl} entries={entries} searchUrl={page.searchUrl}
+          audienceSwitch={page.audienceSwitch} />
+      )}
       <main id="_content">
         <div className="railway" aria-hidden="true" />
+        {page.section?.startsWith('/mod/') && (
+          <div className="article-meta"><a href="/mod/">All mods</a></div>
+        )}
         {page.date && (
-          <div className="post-info">
+          <div className="article-meta">
             <a href="/blog/">All posts</a>
             <Published date={page.date} />
           </div>
@@ -73,7 +87,7 @@ function Article({ page }: { page: Page }) {
           </nav>
         )}
       </aside>
-    </>
+    </div>
   )
 }
 
@@ -81,6 +95,11 @@ export async function Guide(props: Params) {
   return <Article page={await findPage(props)} />
 }
 
+/** Return the site's compiled index for either homepage layout. */
+export function homePage() {
+  return pages().find(page => page.path === '/') ?? notFound()
+}
+
 export function Home() {
-  return <Article page={pages().find(page => page.path === '/') ?? notFound()} />
+  return <Article page={homePage()} />
 }

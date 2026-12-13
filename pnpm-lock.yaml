@@ -152,6 +152,9 @@ importers:
 
   sites/gg:
     dependencies:
+      '@repo/branding':
+        specifier: workspace:*
+        version: link:../../packages/branding
       '@repo/content':
         specifier: workspace:*
         version: link:../../packages/content

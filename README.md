@@ -59,16 +59,44 @@ punctuation and spaces replaced by hyphens. Repeated headings get a `-2`,
 links. Only Markdown is imported. HTML is escaped and MDX is unsupported.
 
 Register another project in [sources.json](packages/content/sources.json).
-Use the repository name under Vigesco, a branch or tag, the docs directory,
+Include a display title, the repository name under Vigesco, a branch or tag, the docs directory,
 and a unique mount. Use `mod/<name>` for player and developer mod guides
 to keep top-level paths available for general documentation. Modpacks use
-their own top-level mounts such as `28`. Add a link to the site's home page in
-`sites/<app>/content/index.md`. Each site can also own standalone pages here.
+their own top-level mounts such as `28`. List each mod in
+`sites/gg/content/mod/index.md` and `sites/dev/content/mod/index.md` for the
+audiences it supports. Link modpacks from `sites/pack/content/index.md`.
+
+The header lists the configured mods and packs by title. Use the same mount
+for a mod on both sites so the menu can select the current audience. If a mod
+only has one set of docs, the menu links there from every site. Header search
+covers the current site, including standalone pages and blog posts.
+
+Each mod's sidebar and search cover only its own `/mod/<name>/` pages.
+Keep general project documentation outside `mod/` and `blog/`. The player
+guides live in `sites/gg/content/guide/` and start at `/guide/getting-started/`.
+Both `/guide/` and `/guides/` forward there. Developer guides start at `/`.
 
 The initial sources allow missing directories while the repositories are empty.
 Their first index replaces the matching local introduction. Remove `optional`
 and the temporary introduction when that happens. A failed fetch, malformed
 page, missing required directory or broken relative Markdown link fails the build.
+
+## Switch between player and developer documentation
+
+In [audiences.json](packages/content/audiences.json), set a section such as
+`"/mod/core"` to `true` to show the selector above search on both sites.
+Set it to `false` or omit it to hide the selector. The other site must also
+have a matching mount in `sources.json`. Switching opens that mod's overview
+because the two sites can have different subpages.
+
+Search matches titles, paths, headings and body text. For mods with the selector
+enabled, each site builds a search index with both audiences' documentation.
+Results link to the matching page and heading on the relevant site. Rebuild both
+sites when either audience's documentation changes. A local preview can use the
+other audience's fallback introduction if its docs directory is missing.
+
+The `guides` setting controls general documentation separately. It defaults
+to `false`. Restart the development servers after changing these settings.
 
 ## Preview unpublished changes
 

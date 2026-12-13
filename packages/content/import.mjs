@@ -28,6 +28,7 @@ function compile(file, source, mount) {
   if (!title) throw Error(`${file} needs a leading # title`)
   const body = tokens.slice(3)
   const headings = []
+  const passages = [{ text: '' }]
   const links = []
   for (const [index, token] of body.entries()) {
     if (token.type === 'heading_open') {
@@ -38,6 +39,11 @@ function compile(file, source, mount) {
       for (let n = 2; headings.some(h => h.id === id); n++) id = base + '-' + n
       token.attrSet('id', id)
       headings.push({ id, text, level: token.tag })
+      passages.push({ id, heading: text, text: '' })
+    } else if (token.type === 'inline' && body[index - 1]?.type !== 'heading_open') {
+      passages.at(-1).text += visibleText(token) + ' '
+    } else if (token.type === 'fence' || token.type === 'code_block') {
+      passages.at(-1).text += token.content + ' '
     }
     for (const child of token.children ?? []) {
       if (child.type === 'image' && !/^https:\/\//i.test(child.attrGet('src'))) {
@@ -64,7 +70,7 @@ function compile(file, source, mount) {
   }
   const html = markdown.renderer.render(body, markdown.options, {})
   const summary = body[0]?.type === 'paragraph_open' ? visibleText(body[1]) : undefined
-  return { title, html, headings, links, path: route(file), summary }
+  return { title, html, headings, links, path: route(file), summary, passages }
 }
 
 function readTree(directory, prefix = '', mount = prefix) {
@@ -108,7 +114,8 @@ function fetchPages(source, remote) {
   }
 }
 
-export function collect(local, sources, remote = repo => `https://github.com/Vigesco/${repo}.git`) {
+/** Merge imported pages and local introductions before checking site-wide links. */
+export function loadPages(local, sources, remote = repo => `https://github.com/Vigesco/${repo}.git`) {
   const pages = new Map()
   function add(page) {
     if (pages.has(page.path)) throw Error(`Duplicate route: ${page.path}`)
@@ -129,6 +136,12 @@ export function collect(local, sources, remote = repo => `https://github.com/Vig
     if (pages.has(page.path) && sources.some(s => '/' + s.mount === page.path)) continue
     add(page)
   }
+  return pages
+}
+
+/** Resolve and validate the full set of pages for a published site. */
+export function collect(local, sources, remote) {
+  const pages = loadPages(local, sources, remote)
   if (!pages.has('/')) throw Error('Missing home page')
   for (const page of pages.values()) {
     for (const { url, fragment } of page.links) {
