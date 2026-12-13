@@ -7,3 +7,4 @@ next-env.d.ts
 .env*
 .DS_Store
 pages.generated.json
+sites/*/public/search/*.generated.json

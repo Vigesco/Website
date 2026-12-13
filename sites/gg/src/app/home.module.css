@@ -1,0 +1,101 @@
+:global(body):has(.hero) {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(#101929, #192b46 50%, #283c60 82%);
+}
+
+.hero + footer {
+  background: #0d1725;
+}
+
+.hero {
+  --scene-height: clamp(17svh, 17.78vw, 29svh);
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 1rem 1rem var(--scene-height);
+}
+
+:global(body):has(.hero)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('./stars.svg') center top / 42rem auto;
+  mask-image: radial-gradient(ellipse 19rem 11rem at 50% 62%, transparent 45%, black);
+  z-index: -1;
+}
+
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--scene-height);
+  background: var(--railway) center bottom / cover;
+  mask-image: linear-gradient(transparent, black 14%);
+  z-index: -1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(body):has(.hero)::before { animation: starlight 5s ease-in-out infinite alternate }
+  .hero::after { background-image: var(--moving-railway) }
+}
+
+@keyframes starlight {
+  from { opacity: .52 }
+  to { opacity: 1 }
+}
+
+.hero h1 { margin: 0 }
+.hero img {
+  display: block;
+  width: min(62vw, 35svh, 21rem);
+  height: auto;
+  filter: drop-shadow(0 .75rem 1rem #0a101e66);
+}
+
+.hero p {
+  margin: 1.25rem 0 0;
+  font: 600 clamp(1.25rem, 3vw, 1.875rem) var(--display);
+  letter-spacing: -.03em;
+}
+
+.hero p:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .875rem;
+  margin-top: 1.75rem;
+}
+
+.hero a {
+  padding: .8rem 1.5rem;
+  font: 700 1.0625rem var(--display);
+  letter-spacing: normal;
+  text-decoration: none;
+  border: 1px solid #7287a6;
+  border-radius: .4rem;
+  color: var(--text);
+  background: #19283e;
+}
+
+.hero a:first-child {
+  color: var(--background);
+  background: var(--orange);
+  border-color: var(--orange);
+}
+
+.hero a:hover { filter: brightness(1.15) }
+
+@media (max-height: 46rem) {
+  .hero img { width: 30svh }
+  .hero p, .hero p:last-child { margin-top: .75rem }
+}
+
+@media (max-height: 28rem) {
+  .hero { --scene-height: 0px; padding-block: .75rem }
+  .hero img { width: 24svh }
+}

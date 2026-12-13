@@ -1,6 +1,6 @@
 # Developer guides
 
-Working on a Vigesco mod or adding support for one? Start with the [Core integration guide](mod/core.md).
+Start here when contributing to Vigesco or adding support for it in your own project. For integration details, browse the [mod guides](mod/index.md).
 
 ## Choose a target
 

@@ -1,11 +1,11 @@
 {
   "gg": [
-    { "repo": "core", "ref": "main", "directory": "docs/players", "mount": "mod/core", "optional": true }
+    { "repo": "core", "title": "Vigesco Core", "ref": "main", "directory": "docs/players", "mount": "mod/core", "optional": true }
   ],
   "dev": [
-    { "repo": "core", "ref": "main", "directory": "docs/developers", "mount": "mod/core", "optional": true }
+    { "repo": "core", "title": "Vigesco Core", "ref": "main", "directory": "docs/developers", "mount": "mod/core", "optional": true }
   ],
   "pack": [
-    { "repo": "modpack-27", "ref": "main", "directory": "docs/pack", "mount": "27", "optional": true }
+    { "repo": "modpack-27", "title": "Modpack 27", "ref": "main", "directory": "docs/pack", "mount": "27", "optional": true }
   ]
 }

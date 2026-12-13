@@ -12,6 +12,7 @@
     "next": "catalog:framework",
     "react": "catalog:framework",
     "react-dom": "catalog:framework",
+    "@repo/branding": "workspace:*",
     "@repo/layouts": "workspace:*",
     "@repo/content": "workspace:*"
   },

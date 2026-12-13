@@ -106,3 +106,18 @@ test('keeps mod guides separate from top-level pages with the same name', t => {
     assert.throws(() => collect(local, [{ ...source, mount }]), /Invalid mount/)
   }
 })
+
+test('indexes visible Markdown and code under the corresponding heading anchor', t => {
+  const local = fixture(t)
+  writeFileSync(join(local, 'index.md'), [
+    '# Home', '', 'See [our **guide**](index.md).', '',
+    '## Setup', '', 'Open the `config` folder.', '',
+    '## Setup', '', '```', 'enabled = true', '```',
+  ].join('\n'))
+  const [page] = collect(local, [])
+  assert.deepEqual(page.passages.map(p => [p.id, p.text.trim()]), [
+    [undefined, 'See our guide.'],
+    ['setup', 'Open the config folder.'],
+    ['setup-2', 'enabled = true'],
+  ])
+})
